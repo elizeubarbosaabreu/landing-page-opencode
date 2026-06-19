@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenCode - O Guia Definitivo do Agente de IA de Código Aberto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #0a0a0b;
+      color: #e4e4e7;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,102,204,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,102,204,.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: -1;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0,102,204,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-content { display: flex; align-items: center; gap: 80px; padding: 80px 0; }
+    .hero-text { flex: 1; }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(0,102,204,.1);
+      border: 1px solid rgba(0,102,204,.25);
+      color: #3b82f6;
+      font-size: .8rem;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+      letter-spacing: .5px;
+    }
+    .hero-text h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.15;
+      margin-bottom: 8px;
+    }
+    .hero-text h1 span { color: #3b82f6; }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: #a1a1aa;
+      margin-bottom: 32px;
+      max-width: 520px;
+    }
+    .hero-cover {
+      flex-shrink: 0;
+      width: 320px;
+      text-align: center;
+    }
+    .hero-cover img {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 20px 80px rgba(0,102,204,.25);
+    }
+
+    /* Pricing */
+    .pricing {
+      background: linear-gradient(135deg, #111113 0%, #0d0d10 100%);
+      border: 1px solid #1f1f23;
+      border-radius: 20px;
+      padding: 40px;
+      margin: 40px 0;
+    }
+    .pricing-header { text-align: center; margin-bottom: 28px; }
+    .pricing-header h2 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+    .pricing-header p { color: #a1a1aa; font-size: .9rem; }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .pricing-card {
+      background: #151518;
+      border: 1px solid #1f1f23;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      transition: border-color .3s;
+    }
+    .pricing-card:hover { border-color: #3b82f6; }
+    .pricing-card.featured {
+      border-color: #3b82f6;
+      position: relative;
+    }
+    .pricing-card.featured::before {
+      content: 'LANÇAMENTO';
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #3b82f6;
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 0 0 8px 8px;
+      letter-spacing: 1px;
+    }
+    .pricing-validity { font-size: .8rem; color: #71717a; margin-bottom: 8px; }
+    .pricing-price { font-size: 3rem; font-weight: 900; color: #fff; }
+    .pricing-price small { font-size: 1rem; font-weight: 400; color: #a1a1aa; }
+    .pricing-original { text-decoration: line-through; color: #71717a; font-size: 1.1rem; }
+    .pricing-card ul {
+      list-style: none;
+      text-align: left;
+      margin: 20px 0;
+      font-size: .9rem;
+    }
+    .pricing-card ul li {
+      padding: 6px 0;
+      color: #a1a1aa;
+    }
+    .pricing-card ul li::before { content: '✓ '; color: #22c55e; font-weight: 700; }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 40px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(37,99,235,.35);
+    }
+    .btn-secondary {
+      background: #1f1f23;
+      color: #e4e4e7;
+      border: 1px solid #2f2f35;
+    }
+    .btn-secondary:hover {
+      background: #2a2a30;
+      transform: translateY(-2px);
+    }
+
+    /* Sections */
+    section { padding: 80px 0; }
+    .section-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .section-title span { color: #3b82f6; }
+
+    /* Benefits */
+    .benefits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+    }
+    .benefit-card {
+      background: #111113;
+      border: 1px solid #1f1f23;
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color .3s;
+    }
+    .benefit-card:hover { border-color: #3b82f6; }
+    .benefit-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(0,102,204,.1);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+    .benefit-card h3 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .benefit-card p { font-size: .9rem; color: #a1a1aa; }
+
+    /* Chapters */
+    .chapters-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #111113;
+      border: 1px solid #1f1f23;
+      border-radius: 12px;
+      padding: 18px 20px;
+      transition: border-color .3s;
+    }
+    .chapter-item:hover { border-color: #3b82f6; }
+    .chapter-num {
+      width: 36px;
+      height: 36px;
+      background: rgba(0,102,204,.1);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: .85rem;
+      color: #3b82f6;
+      flex-shrink: 0;
+    }
+    .chapter-item div { flex: 1; }
+    .chapter-item strong { display: block; font-size: .9rem; color: #fff; }
+    .chapter-item span { font-size: .8rem; color: #71717a; }
+
+    /* Author */
+    .author-box {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      background: #111113;
+      border: 1px solid #1f1f23;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .author-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .author-box h3 { font-size: 1.2rem; font-weight: 700; color: #fff; }
+    .author-box p { font-size: .9rem; color: #a1a1aa; }
+    .author-box a { color: #3b82f6; text-decoration: none; font-size: .85rem; }
+
+    /* Affiliate */
+    .affiliate-box {
+      text-align: center;
+      background: #111113;
+      border: 1px solid #1f1f23;
+      border-radius: 20px;
+      padding: 48px;
+      margin-top: 40px;
+    }
+    .affiliate-box h3 { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .affiliate-box p { color: #a1a1aa; font-size: .9rem; margin-bottom: 16px; }
+    .affiliate-box strong { color: #22c55e; font-size: 1.8rem; }
+
+    /* FAQ */
+    .faq-grid { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .faq-item {
+      background: #111113;
+      border: 1px solid #1f1f23;
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+    .faq-item h4 { font-size: .95rem; font-weight: 600; color: #fff; margin-bottom: 4px; }
+    .faq-item p { font-size: .85rem; color: #a1a1aa; }
+
+    /* CTA */
+    .cta-section {
+      text-align: center;
+      padding: 80px 0;
+    }
+    .cta-section h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    .cta-section p { color: #a1a1aa; margin-bottom: 32px; max-width: 500px; margin-inline: auto; }
+    .btn-large { padding: 16px 56px; font-size: 1.1rem; width: auto; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      border-top: 1px solid #1f1f23;
+      color: #52525b;
+      font-size: .85rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-content { flex-direction: column-reverse; gap: 40px; padding: 40px 0; }
+      .hero-cover { width: 220px; }
+      .hero-text { text-align: center; }
+      .hero-sub { margin-inline: auto; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .pricing { padding: 24px; }
+      .author-box { flex-direction: column; text-align: center; gap: 20px; }
+      .benefits-grid { grid-template-columns: 1fr; }
+      .chapters-list { grid-template-columns: 1fr; }
+      .btn-large { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-content">
+      <div class="hero-text">
+        <div class="hero-badge">LANÇAMENTO — PREÇO PROMOCIONAL</div>
+        <h1>Domine o <span>OpenCode</span><br>e turbinar sua<br>produtividade com IA</h1>
+        <p class="hero-sub">
+          O guia mais completo em português para você dominar o agente de IA de código aberto
+          que está revolucionando o desenvolvimento de software.
+        </p>
+        <a href="https://pay.kiwify.com.br/JnX9ar6" class="btn btn-primary" style="width:auto;padding:16px 48px">
+          QUERO MEU EBOOK — R$ 14,90
+        </a>
+        <p style="font-size:.8rem;color:#71717a;margin-top:12px">Pagamento via Pix, cartão ou boleto • Download imediato</p>
+      </div>
+      <div class="hero-cover">
+        <img src="images/capa.png" alt="Capa do ebook OpenCode">
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <div class="container">
+    <div class="pricing">
+      <div class="pricing-header">
+        <h2>Escolha sua oferta</h2>
+        <p>Preço promocional válido por tempo limitado</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card featured">
+          <div class="pricing-validity">Válido por 1 mês</div>
+          <div class="pricing-original">R$ 27,00</div>
+          <div class="pricing-price">R$ 14,90 <small>/ à vista</small></div>
+          <ul>
+            <li>Ebook PDF completo (187 páginas)</li>
+            <li>10 capítulos detalhados</li>
+            <li>Exemplos práticos e códigos</li>
+            <li>Bônus: scripts de automação</li>
+          </ul>
+          <a href="https://pay.kiwify.com.br/JnX9ar6" class="btn btn-primary">COMPRAR LANÇAMENTO</a>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-validity">Após lançamento</div>
+          <div class="pricing-price">R$ 27,00 <small>/ à vista</small></div>
+          <ul>
+            <li>Ebook PDF completo (187 páginas)</li>
+            <li>10 capítulos detalhados</li>
+            <li>Exemplos práticos e códigos</li>
+            <li>Bônus: scripts de automação</li>
+          </ul>
+          <a href="https://pay.kiwify.com.br/sMLnbQY" class="btn btn-secondary">COMPRAR</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Benefits -->
+  <section>
+    <div class="container">
+      <h2 class="section-title">O que você vai <span>aprender</span></h2>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <div class="benefit-icon">⚡</div>
+          <h3>Instalação e Configuração</h3>
+          <p>Setup completo em qualquer SO com Anthropic, OpenAI, Google, modelos locais e mais de 75 provedores.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🎛️</div>
+          <h3>Interface TUI</h3>
+          <p>Domine todos os atalhos, comandos slash, referências @ e o gerenciamento de sessões.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🤖</div>
+          <h3>Agentes Especializados</h3>
+          <p>Build, Plan, Explore, Docs e criação de agentes customizados com permissões granulares.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🔧</div>
+          <h3>Ferramentas Poderosas</h3>
+          <p>Domine glob, grep, edit, patch, bash, diagnostics e os padrões de uso profissional.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🧠</div>
+          <h3>LSP e Diagnósticos</h3>
+          <p>Integração com Language Server Protocol para código mais limpo e validação automatizada.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🔌</div>
+          <h3>MCP e Custom Tools</h3>
+          <p>Estenda o OpenCode com servidores MCP, ferramentas customizadas e skills especializadas.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🚀</div>
+          <h3>Automação e CI/CD</h3>
+          <p>Modo não-interativo, scripts shell, GitHub Actions, GitLab CI e servidor HTTP.</p>
+        </div>
+        <div class="benefit-card">
+          <div class="benefit-icon">🎨</div>
+          <h3>Customização Avançada</h3>
+          <p>Temas, keybinds, comandos customizados, formatters, AGENTS.md e muito mais.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapters -->
+  <section style="padding-top:0">
+    <div class="container">
+      <h2 class="section-title">Conteúdo do <span>ebook</span></h2>
+      <div class="chapters-list">
+        <div class="chapter-item">
+          <div class="chapter-num">1</div>
+          <div><strong>O Que é o OpenCode?</strong><span>Introdução, filosofia, ecossistema e histórico</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">2</div>
+          <div><strong>Instalação e Configuração</strong><span>Setup em macOS, Linux, Windows + provedores</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">3</div>
+          <div><strong>A Interface TUI</strong><span>Navegação, atalhos, comandos slash, sessões</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">4</div>
+          <div><strong>Agentes e Modos de Trabalho</strong><span>Build, Plan, Explore, Docs e agentes customizados</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">5</div>
+          <div><strong>Ferramentas do OpenCode</strong><span>Glob, grep, edit, write, patch, bash, diagnostics</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">6</div>
+          <div><strong>LSP e Diagnósticos</strong><span>Language Server Protocol, servidores, troubleshooting</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">7</div>
+          <div><strong>MCP Servers e Custom Tools</strong><span>Extensão com serviços externos e ferramentas</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">8</div>
+          <div><strong>Automação e Scripting</strong><span>Modo não-interativo, CI/CD, servidor HTTP</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">9</div>
+          <div><strong>Customização Avançada</strong><span>Temas, keybinds, comandos, formatters, AGENTS.md</span></div>
+        </div>
+        <div class="chapter-item">
+          <div class="chapter-num">10</div>
+          <div><strong>Workflows Profissionais</strong><span>Melhores práticas, estudos de caso, FAQ</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Author -->
+  <section style="padding-top:0">
+    <div class="container">
+      <h2 class="section-title">Quem <span>escreveu</span></h2>
+      <div class="author-box">
+        <div class="author-avatar">EA</div>
+        <div>
+          <h3>Elizeu Barbosa Abreu</h3>
+          <p>Desenvolvedor de software e entusiasta de IA. Criador deste guia prático para ajudar devs a dominar o OpenCode e transformar sua produtividade com inteligência artificial.</p>
+          <a href="https://www.elizeubarbosa.com.br" target="_blank">www.elizeubarbosa.com.br →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Affiliate -->
+  <section style="padding-top:0">
+    <div class="container">
+      <div class="affiliate-box">
+        <h3>📢 Seja um afiliado</h3>
+        <p>Ganhe <strong>30%</strong> de comissão sobre cada venda que você indicar!</p>
+        <a href="https://dashboard.kiwify.com/join/affiliate/fhI9PdS5" class="btn btn-secondary" style="width:auto;display:inline-block" target="_blank">QUERO SER AFILIADO</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section style="padding-top:0">
+    <div class="container">
+      <h2 class="section-title">Perguntas <span>frequentes</span></h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h4>O que é o OpenCode?</h4>
+          <p>É um agente de IA de código aberto que roda no terminal, desktop ou IDE para auxiliar no desenvolvimento de software. Suporta mais de 75 provedores de IA.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Preciso ter experiência com IA para usar?</h4>
+          <p>Não. O ebook começa do básico e vai até tópicos avançados. É ideal tanto para iniciantes quanto para desenvolvedores experientes.</p>
+        </div>
+        <div class="faq-item">
+          <h4>O PDF é liberado na hora?</h4>
+          <p>Sim! Após a confirmação do pagamento, você faz o download imediato do PDF completo.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Quais formas de pagamento são aceitas?</h4>
+          <p>Pix, cartão de crédito e boleto bancário, processados pela plataforma Kiwify.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Tem garantia?</h4>
+          <p>Sim. Você tem 7 dias de garantia incondicional. Se não gostar, devolvemos 100% do seu dinheiro.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Vou receber atualizações do ebook?</h4>
+          <p>Sim! Quando o conteúdo for atualizado, você receberá a nova versão gratuitamente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Comece agora por apenas <span style="color:#3b82f6">R$ 14,90</span></h2>
+      <p>187 páginas de conteúdo prático para transformar sua produtividade com IA no desenvolvimento de software.</p>
+      <a href="https://pay.kiwify.com.br/JnX9ar6" class="btn btn-primary btn-large">QUERO MEU EBOOK AGORA</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      OpenCode — O Guia Definitivo do Agente de IA de Código Aberto<br>
+      © 2026 Elizeu Barbosa Abreu — <a href="https://www.elizeubarbosa.com.br" style="color:#52525b;text-decoration:underline">www.elizeubarbosa.com.br</a>
+    </div>
+  </footer>
+</body>
+</html>
